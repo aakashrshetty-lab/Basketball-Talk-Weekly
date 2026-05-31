@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basketball Weekly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --surface2: #f0ede9;
+      --ink: #1e1c1a;
+      --ink-soft: #4a4642;
+      --ink-muted: #9a9490;
+      --border: #ddd9d4;
+      --border-strong: #c8c4be;
+      --serif: 'Libre Baskerville', Georgia, serif;
+      --sans: 'Inter', system-ui, sans-serif;
+    }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.7; min-height: 100vh; }
+    a { color: inherit; text-decoration: none; cursor: pointer; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* HEADER */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .header-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .site-title { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; }
+    nav { display: flex; gap: 0.25rem; }
+    .nav-btn { padding: 0.4rem 0.9rem; font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); border-radius: 6px; transition: background 0.15s, color 0.15s; cursor: pointer; border: none; background: none; font-family: var(--sans); }
+    .nav-btn:hover { background: var(--surface2); color: var(--ink); }
+    .nav-btn.active { background: var(--ink); color: #fff; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    /* HOME — About */
+    .about-section { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--border); }
+    .about-heading { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 1rem; max-width: 22ch; }
+    .about-heading em { font-style: italic; }
+    .about-desc { color: var(--ink-soft); font-size: 0.975rem; line-height: 1.8; max-width: 60ch; }
+
+    /* HOME — Scores */
+    .scores-section { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+    .section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .section-title { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); }
+    .scores-list { border: 1px solid var(--border); background: var(--surface); }
+    .score-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1.25rem; border-bottom: 1px solid var(--border); gap: 1rem; }
+    .score-row:last-child { border-bottom: none; }
+    .score-teams { font-size: 0.9rem; font-weight: 500; color: var(--ink); min-width: 0; }
+    .score-center { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+    .score-numbers { font-family: var(--serif); font-size: 1rem; font-weight: 700; color: var(--ink); letter-spacing: 0.02em; white-space: nowrap; }
+    .score-meta { font-size: 0.72rem; color: var(--ink-muted); white-space: nowrap; }
+    .remove-score { cursor: pointer; color: var(--border-strong); font-size: 0.75rem; transition: color 0.12s; flex-shrink: 0; padding: 0.2rem 0.3rem; }
+    .remove-score:hover { color: var(--ink); }
+    .scores-empty { background: var(--surface); border: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--ink-muted); font-size: 0.875rem; }
+    .add-score-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1rem; background: var(--ink); color: #fff; font-size: 0.78rem; font-weight: 500; border: none; cursor: pointer; font-family: var(--sans); transition: opacity 0.15s; }
+    .add-score-btn:hover { opacity: 0.8; }
+
+    /* HOME — Featured */
+    .story-section { padding: 2.5rem 0 3.5rem; }
+    .featured-story { background: var(--surface); border: 1px solid var(--border); padding: 2.5rem; }
+    .featured-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); margin-bottom: 1rem; }
+    .featured-title { font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; line-height: 1.2; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+    .featured-excerpt { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.7; max-width: 65ch; margin-bottom: 1.25rem; }
+    .featured-meta { font-size: 0.78rem; color: var(--ink-muted); }
+    .read-more-link { font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+    .read-more-link:hover { color: var(--ink); }
+    .story-empty { border: 1px dashed var(--border-strong); padding: 3rem 2rem; text-align: center; }
+    .story-empty p { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .go-write { font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+    .go-write:hover { color: var(--ink); }
+
+    /* STORIES PAGE */
+    .stories-page { padding: 3rem 0 5rem; }
+    .stories-header { margin-bottom: 2rem; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .stories-header h1 { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; }
+    .sort-controls { display: flex; gap: 0.4rem; }
+    .sort-btn { padding: 0.35rem 0.8rem; font-size: 0.78rem; font-weight: 500; border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft); cursor: pointer; font-family: var(--sans); transition: background 0.12s, color 0.12s; border-radius: 4px; }
+    .sort-btn:hover { background: var(--surface2); color: var(--ink); }
+    .sort-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .stories-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .story-row { background: var(--surface); padding: 1.5rem 2rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; cursor: pointer; transition: background 0.12s; }
+    .story-row:hover { background: var(--surface2); }
+    .story-row-content { flex: 1; min-width: 0; }
+    .story-row-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; line-height: 1.25; }
+    .story-row-excerpt { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70ch; }
+    .story-row-meta { font-size: 0.72rem; color: var(--ink-muted); }
+    .story-row-badge { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 8px; border: 1px solid var(--border); color: var(--ink-muted); white-space: nowrap; align-self: center; }
+    .stories-empty { background: var(--surface); border: 1px solid var(--border); padding: 3rem; text-align: center; color: var(--ink-muted); font-size: 0.9rem; }
+
+    /* STORY READER */
+    .reader-page { padding: 3rem 0 5rem; }
+    .reader-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--ink-muted); cursor: pointer; margin-bottom: 2rem; transition: color 0.12s; border: none; background: none; font-family: var(--sans); }
+    .reader-back:hover { color: var(--ink); }
+    .reader-inner { max-width: 720px; }
+    .reader-title { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+    .reader-meta { font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    .reader-body { font-family: var(--serif); font-size: 1.05rem; line-height: 1.85; color: var(--ink-soft); white-space: pre-wrap; }
+
+    /* WRITE PAGE */
+    .write-page { padding: 3rem 0 5rem; }
+    .write-header { margin-bottom: 2rem; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .write-header h1 { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; }
+    .write-header p { color: var(--ink-muted); font-size: 0.85rem; margin-top: 0.25rem; }
+    .new-story-btn { padding: 0.45rem 1rem; background: var(--ink); color: #fff; font-size: 0.78rem; font-weight: 500; border: none; cursor: pointer; font-family: var(--sans); white-space: nowrap; }
+    .new-story-btn:hover { opacity: 0.8; }
+    .editor-shell { background: var(--surface); border: 1px solid var(--border); }
+    .editor-toolbar { border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .toolbar-btn { padding: 0.3rem 0.65rem; font-size: 0.78rem; font-weight: 500; border: 1px solid var(--border); background: none; color: var(--ink-soft); cursor: pointer; font-family: var(--sans); transition: background 0.12s; }
+    .toolbar-btn:hover { background: var(--surface2); color: var(--ink); }
+    .toolbar-sep { width: 1px; height: 20px; background: var(--border); margin: 0 0.15rem; }
+    .editor-fields { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-label { font-size: 0.73rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+    .form-input { padding: 0.55rem 0.75rem; border: 1px solid var(--border); background: var(--bg); font-family: var(--sans); font-size: 0.9rem; color: var(--ink); outline: none; transition: border-color 0.15s; }
+    .form-input:focus { border-color: var(--ink); }
+    .editor-body { padding: 1.5rem; }
+    .editor-area { width: 100%; min-height: 420px; border: none; background: none; font-family: var(--serif); font-size: 1.05rem; line-height: 1.85; color: var(--ink); resize: vertical; outline: none; }
+    .editor-area::placeholder { color: var(--ink-muted); }
+    .editor-actions { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .editor-status { font-size: 0.78rem; color: var(--ink-muted); }
+    .btn-group { display: flex; gap: 0.6rem; }
+    .save-btn { padding: 0.55rem 1.1rem; background: none; color: var(--ink-soft); border: 1px solid var(--border); font-family: var(--sans); font-size: 0.82rem; cursor: pointer; }
+    .save-btn:hover { background: var(--surface2); }
+    .publish-btn { padding: 0.55rem 1.5rem; background: var(--ink); color: #fff; border: none; font-family: var(--sans); font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+    .publish-btn:hover { opacity: 0.8; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); padding: 2rem; width: 100%; max-width: 420px; margin: 1rem; }
+    .modal-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-primary { flex: 1; padding: 0.6rem; background: var(--ink); color: #fff; border: none; font-family: var(--sans); font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+    .btn-primary:hover { opacity: 0.8; }
+    .btn-secondary { padding: 0.6rem 1.25rem; background: none; color: var(--ink-soft); border: 1px solid var(--border); font-family: var(--sans); font-size: 0.85rem; cursor: pointer; }
+    .btn-secondary:hover { background: var(--surface2); }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 0; background: var(--surface); }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--ink-muted); }
+    .footer-logo { font-family: var(--serif); font-size: 1rem; font-weight: 700; color: var(--ink); }
+
+    @media (max-width: 700px) {
+      .about-section { padding: 2rem 0; }
+      .form-row { grid-template-columns: 1fr; }
+      .stories-header { flex-direction: column; align-items: flex-start; }
+      .story-row { flex-direction: column; gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <span class="site-title" onclick="showPage('home')">Basketball Weekly</span>
+    <nav>
+      <button class="nav-btn active" onclick="showPage('home')" id="nav-home">Home</button>
+      <button class="nav-btn" onclick="showPage('stories')" id="nav-stories">Stories</button>
+      <button class="nav-btn" onclick="showPage('write')" id="nav-write">Write</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ══ HOME ══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="container">
+
+    <div class="about-section">
+      <h1 class="about-heading">A blog about <em>basketball</em>, written for fans who love the game.</h1>
+      <p class="about-desc">Basketball Weekly covers the NBA and the sport at large — from game analysis and player breakdowns to history, opinions, and everything in between. No hot takes for clicks. Just honest writing about basketball.</p>
+    </div>
+
+    <div class="scores-section">
+      <div class="section-row">
+        <span class="section-title">Scores</span>
+        <button class="add-score-btn" onclick="openModal()">+ Add score</button>
+      </div>
+      <div id="scores-empty" class="scores-empty">No scores logged yet. Hit "Add score" to track one.</div>
+      <div id="scores-grid" class="scores-list" style="display:none;"></div>
+    </div>
+
+    <div class="story-section">
+      <div class="section-title" style="margin-bottom:1.25rem;">Most recent story</div>
+      <div id="featured-story-container">
+        <div class="story-empty">
+          <p>No stories published yet.</p>
+          <span class="go-write" onclick="showPage('write')">Go to Write to publish your first one →</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ STORIES ════════════════════════════════════ -->
+<div id="page-stories" class="page">
+  <div class="container">
+    <div class="stories-page">
+      <div class="stories-header">
+        <div>
+          <h1>All stories</h1>
+        </div>
+        <div class="sort-controls">
+          <button class="sort-btn active" onclick="setSortStories('newest')" id="sort-newest">Newest first</button>
+          <button class="sort-btn" onclick="setSortStories('oldest')" id="sort-oldest">Oldest first</button>
+          <button class="sort-btn" onclick="setSortStories('az')" id="sort-az">A → Z</button>
+        </div>
+      </div>
+      <div id="stories-list-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STORY READER ════════════════════════════════ -->
+<div id="page-reader" class="page">
+  <div class="container">
+    <div class="reader-page">
+      <button class="reader-back" onclick="goBackFromReader()">← Back</button>
+      <div class="reader-inner">
+        <h1 class="reader-title" id="reader-title"></h1>
+        <div class="reader-meta" id="reader-meta"></div>
+        <div class="reader-body" id="reader-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WRITE ══════════════════════════════════════ -->
+<div id="page-write" class="page">
+  <div class="container">
+    <div class="write-page">
+      <div class="write-header">
+        <div>
+          <h1>Write a story</h1>
+          <p>Stories are saved to this browser. Published stories appear on the Home and Stories pages.</p>
+        </div>
+        <button class="new-story-btn" onclick="newStory()">+ New story</button>
+      </div>
+
+      <div class="editor-shell">
+        <div class="editor-toolbar">
+          <button class="toolbar-btn" onclick="fmt('bold')"><b>B</b></button>
+          <button class="toolbar-btn" onclick="fmt('italic')"><i>I</i></button>
+          <button class="toolbar-btn" onclick="fmt('underline')"><u>U</u></button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" onclick="insertText('• ')">List</button>
+          <button class="toolbar-btn" onclick="insertText('\n— ')">Quote</button>
+        </div>
+        <div class="editor-fields">
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input class="form-input" id="story-title" type="text" placeholder="Give your story a title…" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Short excerpt (shown in story listings)</label>
+            <input class="form-input" id="story-excerpt" type="text" placeholder="One or two sentences…" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category (optional)</label>
+            <input class="form-input" id="story-category" type="text" placeholder="e.g. Analysis, Opinion, History…" />
+          </div>
+        </div>
+        <div class="editor-body">
+          <textarea class="editor-area" id="story-body" placeholder="Start writing…"></textarea>
+        </div>
+        <div class="editor-actions">
+          <span class="editor-status" id="editor-status">Unsaved</span>
+          <div class="btn-group">
+            <button class="save-btn" onclick="saveDraft()">Save draft</button>
+            <button class="publish-btn" onclick="publishStory()">Publish</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Basketball Weekly</span>
+    <span>Your court. Your takes.</span>
+  </div>
+</footer>
+
+<!-- SCORE MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Add a score</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Home team</label>
+        <input class="form-input" id="home-team" placeholder="e.g. Lakers" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Away team</label>
+        <input class="form-input" id="away-team" placeholder="e.g. Celtics" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Home score</label>
+        <input class="form-input" id="home-score" type="number" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Away score</label>
+        <input class="form-input" id="away-score" type="number" placeholder="0" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <input class="form-input" id="score-status" placeholder="e.g. Final, OT, Q3" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="score-date" type="date" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="addScore()">Add score</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE
+  const state = {
+    scores:  JSON.parse(localStorage.getItem('bw-scores')  || '[]'),
+    stories: JSON.parse(localStorage.getItem('bw-stories') || '[]'),
+    editingId: null,
+    storiesSort: 'newest',
+    prevPage: 'home',
+  };
+
+  // Migrate old single-story format
+  const oldStory = localStorage.getItem('bw-story');
+  if (oldStory) {
+    try {
+      const s = JSON.parse(oldStory);
+      if (s && s.title && !state.stories.find(x => x.title === s.title)) {
+        s.id = s.id || Date.now();
+        state.stories.push(s);
+        localStorage.setItem('bw-stories', JSON.stringify(state.stories));
+      }
+    } catch(e) {}
+  }
+
+  // PAGE ROUTING
+  function showPage(name, opts) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const navBtn = document.getElementById('nav-' + name);
+    if (navBtn) navBtn.classList.add('active');
+    if (name === 'write') {
+      const editId = opts && opts.editId;
+      loadEditor(editId || null);
+    }
+    if (name === 'stories') renderStoriesList();
+    if (name === 'reader' && opts) renderReader(opts.storyId, opts.from);
+    window.scrollTo(0, 0);
+  }
+
+  // SCORES
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.getElementById('score-date').value = new Date().toISOString().split('T')[0];
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    ['home-team','away-team','home-score','away-score','score-status','score-date'].forEach(id => document.getElementById(id).value = '');
+  }
+  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+  function addScore() {
+    const ht = document.getElementById('home-team').value.trim();
+    const at = document.getElementById('away-team').value.trim();
+    const hs = document.getElementById('home-score').value.trim();
+    const as_ = document.getElementById('away-score').value.trim();
+    const st = document.getElementById('score-status').value.trim();
+    const dt = document.getElementById('score-date').value;
+    if (!ht || !at) { alert('Please enter both team names.'); return; }
+    state.scores.unshift({ ht, at, hs, as: as_, st, dt, id: Date.now() });
+    localStorage.setItem('bw-scores', JSON.stringify(state.scores));
+    renderScores();
+    closeModal();
+  }
+
+  function removeScore(id) {
+    state.scores = state.scores.filter(s => s.id !== id);
+    localStorage.setItem('bw-scores', JSON.stringify(state.scores));
+    renderScores();
+  }
+
+  function renderScores() {
+    const empty = document.getElementById('scores-empty');
+    const grid  = document.getElementById('scores-grid');
+    if (!state.scores.length) { empty.style.display = ''; grid.style.display = 'none'; return; }
+    empty.style.display = 'none'; grid.style.display = '';
+    grid.innerHTML = state.scores.map(s => `
+      <div class="score-row">
+        <div class="score-teams">${s.ht} vs ${s.at}</div>
+        <div class="score-center">
+          <div class="score-numbers">${s.hs || '—'} – ${s.as || '—'}</div>
+          <div class="score-meta">${s.st ? s.st : ''}${s.st && s.dt ? ' · ' : ''}${s.dt || ''}</div>
+        </div>
+        <span class="remove-score" onclick="removeScore(${s.id})" title="Remove">✕</span>
+      </div>`).join('');
+  }
+
+  // STORIES — sorting
+  function setSortStories(mode) {
+    state.storiesSort = mode;
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sort-' + mode).classList.add('active');
+    renderStoriesList();
+  }
+
+  function getSortedStories() {
+    const published = state.stories.filter(s => s.published);
+    if (state.storiesSort === 'newest') return [...published].sort((a,b) => new Date(b.saved) - new Date(a.saved));
+    if (state.storiesSort === 'oldest') return [...published].sort((a,b) => new Date(a.saved) - new Date(b.saved));
+    if (state.storiesSort === 'az')     return [...published].sort((a,b) => a.title.localeCompare(b.title));
+    return published;
+  }
+
+  function renderStoriesList() {
+    const container = document.getElementById('stories-list-container');
+    const sorted = getSortedStories();
+    if (!sorted.length) {
+      container.innerHTML = `<div class="stories-empty">No published stories yet. Head to <span class="go-write" onclick="showPage('write')">Write</span> to publish one.</div>`;
+      return;
+    }
+    container.innerHTML = `<div class="stories-list">${sorted.map(s => `
+      <div class="story-row" onclick="showPage('reader', {storyId: ${s.id}, from: 'stories'})">
+        <div class="story-row-content">
+          <div class="story-row-title">${s.title}</div>
+          ${s.excerpt ? `<div class="story-row-excerpt">${s.excerpt}</div>` : ''}
+          <div class="story-row-meta">${s.date}${s.category ? ' · ' + s.category : ''}</div>
+        </div>
+        ${s.category ? `<div class="story-row-badge">${s.category}</div>` : ''}
+      </div>`).join('')}</div>`;
+  }
+
+  // READER
+  function renderReader(id, from) {
+    state.prevPage = from || 'home';
+    const s = state.stories.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('reader-title').textContent = s.title;
+    document.getElementById('reader-meta').textContent  = s.date + (s.category ? ' · ' + s.category : '');
+    document.getElementById('reader-body').textContent  = s.body || '';
+  }
+  function goBackFromReader() { showPage(state.prevPage); }
+
+  // HOME featured story
+  function renderFeaturedStory() {
+    const container = document.getElementById('featured-story-container');
+    const published = state.stories.filter(s => s.published).sort((a,b) => new Date(b.saved) - new Date(a.saved));
+    const s = published[0];
+    if (!s) {
+      container.innerHTML = `<div class="story-empty"><p>No stories published yet.</p><span class="go-write" onclick="showPage('write')">Go to Write to publish your first one →</span></div>`;
+      return;
+    }
+    container.innerHTML = `
+      <div class="featured-story">
+        <div class="featured-label">Latest${s.category ? ' · ' + s.category : ''}</div>
+        <h2 class="featured-title">${s.title}</h2>
+        ${s.excerpt ? `<p class="featured-excerpt">${s.excerpt}</p>` : ''}
+        <div class="featured-meta" style="display:flex;align-items:center;gap:1rem;">${s.date} <span class="read-more-link" onclick="showPage('reader', {storyId:${s.id}, from:'home'})">Read →</span></div>
+      </div>`;
+  }
+
+  // EDITOR
+  function newStory() {
+    state.editingId = null;
+    ['story-title','story-excerpt','story-category','story-body'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('editor-status').textContent = 'Unsaved';
+  }
+
+  function loadEditor(id) {
+    if (!id) { newStory(); return; }
+    const s = state.stories.find(x => x.id === id);
+    if (!s) { newStory(); return; }
+    state.editingId = id;
+    document.getElementById('story-title').value    = s.title    || '';
+    document.getElementById('story-excerpt').value  = s.excerpt  || '';
+    document.getElementById('story-category').value = s.category || '';
+    document.getElementById('story-body').value     = s.body     || '';
+    document.getElementById('editor-status').textContent = s.published
+      ? 'Published · ' + s.date
+      : 'Draft · saved ' + new Date(s.saved).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function getEditorValues() {
+    return {
+      title:    document.getElementById('story-title').value.trim(),
+      excerpt:  document.getElementById('story-excerpt').value.trim(),
+      category: document.getElementById('story-category').value.trim(),
+      body:     document.getElementById('story-body').value.trim(),
+    };
+  }
+
+  function saveDraft() {
+    const vals = getEditorValues();
+    if (!vals.title) { alert('Please add a title before saving.'); return; }
+    const now = new Date();
+    if (state.editingId) {
+      const idx = state.stories.findIndex(x => x.id === state.editingId);
+      if (idx > -1) Object.assign(state.stories[idx], { ...vals, saved: now.toISOString() });
+    } else {
+      const newS = { ...vals, id: Date.now(), saved: now.toISOString(), published: false };
+      state.stories.push(newS);
+      state.editingId = newS.id;
+    }
+    localStorage.setItem('bw-stories', JSON.stringify(state.stories));
+    document.getElementById('editor-status').textContent = 'Draft saved · ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function publishStory() {
+    const vals = getEditorValues();
+    if (!vals.title) { alert('Please add a title before publishing.'); return; }
+    const now  = new Date();
+    const date = now.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+    if (state.editingId) {
+      const idx = state.stories.findIndex(x => x.id === state.editingId);
+      if (idx > -1) Object.assign(state.stories[idx], { ...vals, saved: now.toISOString(), published: true, date });
+    } else {
+      const newS = { ...vals, id: Date.now(), saved: now.toISOString(), published: true, date };
+      state.stories.push(newS);
+      state.editingId = newS.id;
+    }
+    localStorage.setItem('bw-stories', JSON.stringify(state.stories));
+    document.getElementById('editor-status').textContent = 'Published · ' + date;
+    renderFeaturedStory();
+  }
+
+  function fmt(cmd) { document.getElementById('story-body').focus(); document.execCommand(cmd); }
+  function insertText(text) {
+    const ta = document.getElementById('story-body');
+    const s = ta.selectionStart;
+    ta.value = ta.value.slice(0, s) + text + ta.value.slice(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = s + text.length;
+    ta.focus();
+  }
+
+  // INIT
+  renderScores();
+  renderFeaturedStory();
+</script>
+</body>
+</html>
